@@ -467,6 +467,18 @@
   const closeBtn = document.getElementById("closeBtn");
   let opened = false;
 
+  // Avisos para GoatCounter (no hace nada si el contador no cargó)
+  const sent = {};
+  function track(path, title) {
+    if (sent[path]) return;
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: path, title: title, event: true });
+        sent[path] = true;
+      }
+    } catch (e) {}
+  }
+
   function burst() {
     const r = env.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height * .55;
@@ -489,6 +501,7 @@
   env.addEventListener("click", () => {
     if (opened) return;
     opened = true;
+    track("abrio-el-sobre", "Abrió el sobre");
     burst();
     env.classList.add("open");
     setTimeout(() => env.classList.add("pull"), 650);
@@ -506,7 +519,12 @@
     const items = reader.querySelectorAll(".r");
     if (!("IntersectionObserver" in window)) { items.forEach(el => el.classList.add("in")); return; }
     io = io || new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in"); io.unobserve(e.target);
+          if (e.target.classList.contains("signature")) track("leyo-hasta-el-final", "Leyó hasta el final");
+        }
+      });
     }, { root: reader, rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
     items.forEach(el => io.observe(el));
   }
@@ -520,5 +538,6 @@
   });
 })();
 </script>
+<script data-goatcounter="https://juanjo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
