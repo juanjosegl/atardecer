@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Sarita</title>
+<meta name="theme-color" content="#fbdbe4">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#f1d8ef;
+    --sky-mid:#fbdbe4;
+    --sky-low:#ffefe0;
+    --pink:#f4a6bd;
+    --pink-deep:#e07a98;
+    --rose-ink:#9b4a66;
+    --ink:#5b3a47;
+    --paper:#fffaf5;
+    --line:rgba(226,150,176,.28);
+    --mint:#cfe9d6;
+    --mint-deep:#b6dcc2;
+    --env-back:#efb2c3;
+    --env-front:#f9d3dc;
+    --env-flap:#f5c3d0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 48%,var(--sky-low) 100%);
+    color:var(--ink);
+    font-family:"Cormorant Garamond",Georgia,serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- Escena de fondo ---------- */
+  .scene{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .stars span{
+    position:absolute;width:3px;height:3px;border-radius:50%;
+    background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.8);
+    animation:twinkle var(--d,3s) ease-in-out infinite;animation-delay:var(--delay,0s);
+  }
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+
+  .shooting{
+    position:absolute;top:12%;left:70%;width:120px;height:2px;
+    background:linear-gradient(90deg,rgba(255,255,255,0),#fff);
+    border-radius:2px;opacity:0;transform:rotate(-20deg);
+    animation:shoot 7s ease-in infinite;animation-delay:2s;
+  }
+  .shooting.two{top:22%;left:30%;animation-delay:5.5s;animation-duration:9s}
+  @keyframes shoot{
+    0%{opacity:0;transform:translate(0,0) rotate(-20deg)}
+    3%{opacity:1}
+    12%{opacity:0;transform:translate(-260px,95px) rotate(-20deg)}
+    100%{opacity:0;transform:translate(-260px,95px) rotate(-20deg)}
+  }
+
+  .cloud{
+    position:absolute;background:rgba(255,255,255,.75);border-radius:100px;
+    filter:blur(1px);animation:drift linear infinite;
+  }
+  .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+  .cloud::before{width:55%;height:180%;left:12%;bottom:20%}
+  .cloud::after{width:40%;height:140%;right:12%;bottom:25%}
+  @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+
+  .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh}
+  .castle{
+    position:absolute;left:6%;bottom:19vh;width:min(200px,36vw);
+    opacity:.85;animation:bob 3.2s ease-in-out infinite;
+  }
+  .castle .leg-l{transform-origin:85px 150px;animation:step 1.6s ease-in-out infinite}
+  .castle .leg-r{transform-origin:125px 150px;animation:step 1.6s ease-in-out infinite reverse}
+  .castle .smoke circle{animation:smoke 4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .castle .smoke circle:nth-child(2){animation-delay:1.3s}
+  .castle .smoke circle:nth-child(3){animation-delay:2.6s}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+  @keyframes step{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  @keyframes smoke{0%{opacity:.0;transform:translate(0,0) scale(.5)}20%{opacity:.8}100%{opacity:0;transform:translate(-14px,-40px) scale(1.6)}}
+
+  .field{position:absolute;left:0;right:0;bottom:0;height:24vh}
+  .flower{position:absolute;bottom:0;transform-origin:50% 100%;animation:sway ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+
+  .petal{
+    position:absolute;top:-5vh;border-radius:60% 0 60% 0;opacity:.85;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{transform:translate(0,-5vh) rotate(0deg)}
+    25%{transform:translate(calc(var(--drift) * .4),25vh) rotate(calc(var(--rot) * .3))}
+    50%{transform:translate(calc(var(--drift) * -.2),55vh) rotate(calc(var(--rot) * .6))}
+    100%{transform:translate(var(--drift),110vh) rotate(var(--rot))}
+  }
+
+  /* ---------- Sobre ---------- */
+  .stage{
+    position:relative;z-index:5;height:100dvh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(18px,4vh,34px);padding:16px;padding-bottom:14vh;
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .stage.hide{opacity:0;transform:translateY(30px) scale(.96);pointer-events:none}
+  .intro{
+    font-family:"Dancing Script",cursive;font-weight:700;color:var(--rose-ink);
+    font-size:clamp(2rem,7vw,3rem);text-align:center;line-height:1.1;
+    text-shadow:0 2px 12px rgba(255,255,255,.8);
+    animation:floatIn 1.2s ease both;
+  }
+  @keyframes floatIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .envelope{
+    position:relative;width:min(340px,84vw);aspect-ratio:3/2;
+    border:0;background:none;cursor:pointer;perspective:1200px;
+    animation:fadeIn 1.2s .2s ease both, hover 4s ease-in-out infinite;
+    filter:drop-shadow(0 18px 24px rgba(190,100,130,.28));
+  }
+  .envelope:focus-visible{outline:3px dashed var(--pink-deep);outline-offset:10px;border-radius:12px}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes hover{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+  .envelope.open{animation:none;transform:none}
+
+  .env-back{position:absolute;inset:0;background:var(--env-back);border-radius:10px;z-index:1}
+  .env-paper{
+    position:absolute;left:6%;right:6%;top:6%;height:88%;z-index:2;
+    background:var(--paper);border-radius:6px;
+    background-image:repeating-linear-gradient(180deg,transparent 0 17px,var(--line) 17px 18px);
+    transition:transform 1s cubic-bezier(.3,.7,.2,1);
+    display:flex;align-items:flex-start;justify-content:center;padding-top:10%;
+    font-family:"Dancing Script",cursive;color:var(--rose-ink);font-size:1.3rem;
+  }
+  .envelope.pull .env-paper{transform:translateY(-62%)}
+  .env-front{
+    position:absolute;inset:0;z-index:3;border-radius:10px;
+    background:linear-gradient(160deg,#fbdbe3,var(--env-front));
+    clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);
+  }
+  .env-front .to{
+    position:absolute;left:0;right:0;bottom:12%;text-align:center;
+    font-family:"Dancing Script",cursive;font-size:clamp(1.2rem,4.6vw,1.5rem);color:var(--rose-ink);
+  }
+  .stamp{
+    position:absolute;right:6%;bottom:9%;width:15%;aspect-ratio:4/5;
+    background:#fff;padding:3px;
+    -webkit-mask:radial-gradient(circle 3px at 3px 3px,transparent 98%,#000) -3px -3px/7px 7px;
+            mask:radial-gradient(circle 3px at 3px 3px,transparent 98%,#000) -3px -3px/7px 7px;
+  }
+  .stamp div{width:100%;height:100%;background:#fde3ea;display:grid;place-items:center}
+  .stamp svg{width:80%;height:80%}
+  .flap-wrap{
+    position:absolute;inset:0;z-index:4;transform-origin:top center;
+    transition:transform .7s ease, z-index 0s .35s;
+    filter:drop-shadow(0 3px 3px rgba(170,80,110,.18));
+  }
+  .flap{
+    position:absolute;left:0;right:0;top:0;height:62%;
+    background:linear-gradient(180deg,var(--env-flap),#f1b5c5);
+    border-radius:10px 10px 0 0;
+    clip-path:polygon(0 0,100% 0,50% 100%);
+  }
+  .envelope.open .flap-wrap{transform:rotateX(180deg);z-index:1}
+  .seal{
+    position:absolute;z-index:5;left:50%;top:62%;width:58px;height:58px;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#f39ab3,var(--pink-deep) 70%);
+    box-shadow:0 3px 6px rgba(150,50,80,.35), inset 0 -3px 6px rgba(120,30,60,.25);
+    display:grid;place-items:center;
+    transition:transform .45s ease, opacity .45s ease;
+  }
+  .seal svg{width:72%;height:72%}
+  .envelope.open .seal{transform:translate(-50%,-50%) scale(1.4) rotate(25deg);opacity:0}
+
+  .hint{
+    font-size:clamp(1rem,4vw,1.15rem);font-style:italic;color:var(--rose-ink);
+    letter-spacing:.04em;animation:pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+  .burst{position:fixed;pointer-events:none;z-index:6;font-size:18px;color:var(--pink-deep);
+    animation:burst 1.4s ease-out forwards}
+  @keyframes burst{
+    from{opacity:1;transform:translate(-50%,-50%) scale(.4)}
+    to{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(var(--r))}
+  }
+
+  /* ---------- Carta abierta ---------- */
+  .reader{
+    position:fixed;inset:0;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:clamp(20px,6vh,60px) 16px 40px;
+    opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s .9s;
+  }
+  .reader.show{opacity:1;visibility:visible;transition:opacity .9s ease}
+  .letter{
+    position:relative;max-width:640px;margin:0 auto;
+    background:var(--paper);
+    background-image:
+      linear-gradient(90deg,transparent 0 calc(clamp(26px,7vw,56px) - 1px),rgba(232,140,170,.35) calc(clamp(26px,7vw,56px) - 1px) clamp(26px,7vw,56px),transparent clamp(26px,7vw,56px)),
+      repeating-linear-gradient(180deg,transparent 0 calc(2rem - 1px),var(--line) calc(2rem - 1px) 2rem);
+    background-origin:padding-box, content-box;
+    background-position:0 0, 0 -.3rem;
+    border-radius:4px;
+    box-shadow:0 1px 0 #fff inset,0 24px 50px rgba(170,90,120,.25),0 4px 10px rgba(170,90,120,.12);
+    padding:clamp(54px,12vw,84px) clamp(22px,7vw,64px) clamp(70px,14vw,100px) clamp(40px,11vw,84px);
+    font-size:clamp(1.12rem,4.2vw,1.3rem);line-height:2rem;
+    transform:translateY(40px) scale(.94);transition:transform 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .letter::before{ /* textura de papel */
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(ellipse at 20% 10%,rgba(255,220,230,.35),transparent 60%),
+               radial-gradient(ellipse at 90% 95%,rgba(255,225,200,.35),transparent 55%);
+  }
+  .reader.show .letter{transform:none}
+  .deco{position:absolute;pointer-events:none}
+  .deco-tr{top:-26px;right:-14px;width:clamp(110px,28vw,160px)}
+  .deco-bl{bottom:-18px;left:-16px;width:clamp(100px,26vw,150px);transform:scaleX(-1) rotate(-8deg)}
+
+  .letter .r{opacity:0;transform:translateY(10px);transition:opacity .9s ease, transform .9s ease;
+    transition-delay:calc(var(--i,0) * .35s)}
+  .letter .r.in{opacity:1;transform:none}
+
+  .date{text-align:right;font-style:italic;color:#a0707f;margin-bottom:2rem;position:relative}
+  .greet{font-family:"Dancing Script",cursive;font-weight:700;font-size:clamp(1.9rem,7vw,2.5rem);
+    line-height:4rem;color:var(--rose-ink);position:relative}
+  .body p{margin-bottom:2rem;position:relative;text-indent:1.4em}
+  .divider{display:flex;justify-content:center;gap:10px;margin:0 0 2rem;position:relative;height:2rem;align-items:center}
+  .divider svg{width:22px;height:22px}
+  .closing{font-style:italic;position:relative}
+  .signature{font-family:"Dancing Script",cursive;font-size:clamp(1.8rem,6.5vw,2.3rem);line-height:4rem;
+    color:var(--rose-ink);text-align:right;padding-right:6%;position:relative}
+  .ps{margin-top:2rem;font-size:.95em;font-style:italic;color:#8d6371;position:relative}
+
+  .actions{display:flex;justify-content:center;margin:34px auto 10px}
+  .btn{
+    font-family:"Dancing Script",cursive;font-size:1.35rem;color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,#f2a0b7,var(--pink-deep));border:0;border-radius:999px;
+    padding:10px 26px;box-shadow:0 8px 18px rgba(200,90,125,.35);
+    transition:transform .2s ease;
+  }
+  .btn:active{transform:scale(.96)}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.2s!important}
+    .petal,.shooting{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Símbolos de flores reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="gerbera-head" viewBox="-50 -50 100 100"><g id="gerbera-petals"></g>
+      <circle r="12" fill="#f6d37a"/><circle r="8" fill="#9c6b3f"/>
+      <circle r="3" cx="-2" cy="-2" fill="#c49061" opacity=".7"/>
+    </symbol>
+    <symbol id="gerbera" viewBox="-40 -40 80 200">
+      <path d="M0 10 Q5 80 0 160" stroke="#8cc7a0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M1 150 Q-22 130 -30 104 Q-8 112 1 150Z" fill="#a8d5b5"/>
+      <path d="M0 125 Q20 108 26 86 Q6 96 0 125Z" fill="#9fd0ad"/>
+      <use href="#gerbera-head" x="-36" y="-36" width="72" height="72"/>
+    </symbol>
+    <symbol id="tulip-head" viewBox="0 0 60 70">
+      <path d="M16 22 Q11 54 30 60 Q49 54 44 22 Q40 34 37 30 Q34 12 30 6 Q26 12 23 30 Q20 34 16 22Z" fill="currentColor"/>
+      <path d="M23 30 Q26 12 30 6 Q34 12 37 30 Q34 50 30 56 Q26 50 23 30Z" fill="#fff" opacity=".28"/>
+    </symbol>
+    <symbol id="tulip" viewBox="0 0 60 170">
+      <path d="M30 55 Q27 110 30 170" stroke="#8cc7a0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M30 160 Q6 128 10 88 Q28 112 30 160Z" fill="#a8d5b5"/>
+      <path d="M30 150 Q52 124 50 96 Q34 114 30 150Z" fill="#9fd0ad"/>
+      <use href="#tulip-head" x="0" y="0" width="60" height="70"/>
+    </symbol>
+    <symbol id="bouquet" viewBox="0 0 160 150">
+      <use href="#tulip" x="70" y="10" width="36" height="110" style="color:#f7a9c3" transform="rotate(14 88 110)"/>
+      <use href="#tulip" x="20" y="18" width="34" height="104" style="color:#ffc2d4" transform="rotate(-18 37 110)"/>
+      <use href="#gerbera" x="34" y="0" width="54" height="140" style="color:#ff9fb4"/>
+      <use href="#gerbera" x="84" y="30" width="44" height="114" style="color:#ffc49b" transform="rotate(22 106 120)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Fondo: cielo, estrellas, nubes, colinas, castillo, flores, pétalos -->
+<div class="scene" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="shooting"></div><div class="shooting two"></div>
+  <div class="cloud" style="top:14%;width:150px;height:40px;animation-duration:85s;animation-delay:-20s"></div>
+  <div class="cloud" style="top:28%;width:110px;height:30px;animation-duration:110s;animation-delay:-70s;opacity:.7"></div>
+  <div class="cloud" style="top:8%;width:90px;height:24px;animation-duration:95s;animation-delay:-45s;opacity:.6"></div>
+
+  <svg class="hills" viewBox="0 0 1000 340" preserveAspectRatio="none">
+    <path d="M0 150 Q180 60 380 120 T760 100 T1000 130 V340 H0Z" fill="#e3f2e6"/>
+    <path d="M0 210 Q220 140 470 190 T1000 170 V340 H0Z" fill="var(--mint)"/>
+    <path d="M0 270 Q300 220 600 260 T1000 250 V340 H0Z" fill="var(--mint-deep)"/>
+  </svg>
+
+  <!-- Castillo caminante (homenaje, ilustración original) -->
+  <svg class="castle" viewBox="0 0 200 190">
+    <g class="smoke" fill="#fff">
+      <circle cx="124" cy="48" r="6"/><circle cx="124" cy="48" r="5"/><circle cx="58" cy="40" r="5"/>
+    </g>
+    <g class="leg-l"><path d="M85 148 L80 174 L68 178" stroke="#c995ad" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="leg-r"><path d="M125 148 L130 174 L142 178" stroke="#c995ad" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g fill="#e8bdd0">
+      <rect x="56" y="82" width="96" height="70" rx="14"/>
+      <rect x="40" y="62" width="30" height="72" rx="6"/>
+      <rect x="134" y="52" width="28" height="82" rx="6"/>
+      <rect x="88" y="42" width="32" height="52" rx="5"/>
+      <rect x="118" y="56" width="10" height="26"/>
+      <rect x="54" y="44" width="8" height="22"/>
+      <rect x="64" y="104" width="26" height="22" rx="3"/>
+    </g>
+    <g fill="#d69bb8">
+      <path d="M35 64 L55 30 L75 64Z"/>
+      <path d="M130 54 L148 18 L166 54Z"/>
+      <path d="M84 44 L104 8 L124 44Z"/>
+      <path d="M61 106 L77 92 L93 106Z"/>
+    </g>
+    <g fill="#fff6f9" opacity=".85">
+      <rect x="49" y="78" width="10" height="14" rx="5"/>
+      <rect x="142" y="70" width="10" height="14" rx="5"/>
+      <rect x="99" y="56" width="10" height="14" rx="5"/>
+      <rect x="72" y="110" width="9" height="9" rx="2"/>
+    </g>
+    <circle cx="112" cy="116" r="11" fill="#ffd98a" opacity=".9"/>
+    <circle cx="112" cy="116" r="6" fill="#ffefc4"/>
+  </svg>
+
+  <div class="field" id="field"></div>
+  <div id="petals"></div>
+</div>
+
+<!-- Pantalla del sobre -->
+<main class="stage" id="stage">
+  <h2 class="intro">Sarita, tengo algo para ti</h2>
+
+  <button class="envelope" id="envelope" aria-label="Abrir la carta">
+    <div class="env-back"></div>
+    <div class="env-paper">♡</div>
+    <div class="env-front">
+      <div class="to">para ti, Sarita</div>
+      <div class="stamp"><div><svg viewBox="0 0 60 70"><use href="#tulip-head" style="color:#f08fab"/></svg></div></div>
+    </div>
+    <div class="flap-wrap"><div class="flap"></div></div>
+    <div class="seal"><svg viewBox="-50 -50 100 100"><use href="#gerbera-head" x="-50" y="-50" width="100" height="100" style="color:#fff3f6"/></svg></div>
+  </button>
+
+  <p class="hint">toca el sobre para abrirlo</p>
+</main>
+
+<!-- Carta abierta -->
+<section class="reader" id="reader" aria-hidden="true">
+  <article class="letter">
+    <svg class="deco deco-tr" viewBox="0 0 160 150"><use href="#bouquet"/></svg>
+
+    <h1 class="greet r" style="--i:0">Querida Sarita,</h1>
+
+    <div class="body">
+      <p class="r">Mona, esta carta es algo que venía preparando desde hace tiempo. Tristemente tuve que cambiar un poco lo que decía, pero sigue siendo algo escrito con todo el amor del mundo.</p>
+      <p class="r">Conocerte ha sido una de las mejores experiencias de mi vida y lo más bonito que me ha pasado últimamente. Sinceramente no lo esperaba, y nunca imaginé que me iba a gustar tanto. Todo lo que compartí contigo fue increíble, y llegó como algo que no sabía cuánto necesitaba. Después de muchos años volví a querer de verdad, volví a decir un «te amo» sincero, volví a enamorarme, y todo eso fue gracias a ti: la mujer más asombrosa que pudo llegar a mi vida, la que me ha llenado de alegría, con quien quiero compartir todo lo que soy y hacer realidad muchos sueños.</p>
+      <p class="r">Te admiro, me pareces fascinante y siempre he querido comprenderte. Estás llena de cualidades maravillosas y, además, eres la mujer más hermosa que han visto mis ojos. He sido muy afortunado por todo lo que pude vivir a tu lado.</p>
+      <div class="divider r" aria-hidden="true">
+        <svg viewBox="0 0 60 70"><use href="#tulip-head" style="color:#f4a6bd"/></svg>
+        <svg viewBox="-50 -50 100 100"><use href="#gerbera-head" x="-50" y="-50" width="100" height="100" style="color:#ffb199"/></svg>
+        <svg viewBox="0 0 60 70"><use href="#tulip-head" style="color:#f4a6bd"/></svg>
+      </div>
+      <p class="r">Me duele que esta carta ya no hable solo de amor, sino que venga acompañada de melancolía. No quisiera tener que despedirme de ti, ni que te alejaras de mí. Ha pasado poco tiempo y ya te extraño; me siento solo, me siento vacío, y no quiero acostumbrarme a esto tan difícil que es estar sin ti. Quisiera que todo fuera una pesadilla y despertar en cualquier momento abrazándote, acariciando tu rostro.</p>
+      <p class="r">Por eso quiero aprovechar estas líneas para pedirte perdón. Perdón si dije algo que no debía, si hice algo que no debí hacer, si en algún momento no fui lo bueno que merecías. Sé que no he sido perfecto, que me falta mucho por crecer y que hay cosas en mí que tengo que mejorar. Pero quiero que sepas que siempre actué con el corazón, que siempre te respeté y que di lo mejor de mí, intentando ser cada día un poco mejor, mejor para ti. Y aunque no estés, lo voy a seguir intentando.</p>
+      <div class="divider r" aria-hidden="true">
+        <svg viewBox="0 0 60 70"><use href="#tulip-head" style="color:#f4a6bd"/></svg>
+        <svg viewBox="-50 -50 100 100"><use href="#gerbera-head" x="-50" y="-50" width="100" height="100" style="color:#ffb199"/></svg>
+        <svg viewBox="0 0 60 70"><use href="#tulip-head" style="color:#f4a6bd"/></svg>
+      </div>
+      <p class="r">Eres la mujer que quiero en mi vida; no quiero a nadie que no seas tú. Contigo soy feliz y contigo quiero ser feliz. Le pido a Dios que este no sea el final definitivo, que podamos funcionar, que a mí me dé lo que me hace falta y a ti la tranquilidad que necesitas, y que yo pueda ser parte de esa paz. Respeto tu espacio y lo que decidas, pero no podía quedarme sin decirte que vales cada esfuerzo, cada minuto, cada segundo, cada intento. Lo vales todo.</p>
+      <p class="r">Esta pequeña carta virtual está escrita y hecha con todo el amor que tengo y con todo el amor que mereces. Es de alguien que no tiene miedo de decirte que te quiere, que te ama, que todo lo que ha dicho es real y que su sueño más grande es estar contigo. Aunque es difícil convertir lo que siento en palabras, aquí van todos mis sentimientos: te quiero mucho, te extraño, quiero que seas feliz y quiero ser yo quien te haga feliz. Quiero hacer las cosas bien, hacerlas mejor. Te quiero en mi vida de nuevo.</p>
+    </div>
+
+    <p class="closing r">Con todo mi amor,</p>
+    <p class="signature r">Juan José</p>
+    <p class="ps r">P.D. Siempre vas a ser mi mona.</p>
+
+    <svg class="deco deco-bl" viewBox="0 0 160 150"><use href="#bouquet"/></svg>
+  </article>
+
+  <div class="actions"><button class="btn" id="closeBtn">guardar la carta ✉</button></div>
+</section>
+
+<script>
+(function(){
+  const NS = "http://www.w3.org/2000/svg";
+
+  // Pétalos de la gerbera
+  const g = document.getElementById("gerbera-petals");
+  for (let i = 0; i < 20; i++) {
+    const o = document.createElementNS(NS, "ellipse");
+    o.setAttribute("cx", 0); o.setAttribute("cy", -28); o.setAttribute("rx", 5.5); o.setAttribute("ry", 19);
+    o.setAttribute("fill", "currentColor"); o.setAttribute("transform", `rotate(${i * 18})`);
+    g.appendChild(o);
+  }
+  for (let i = 0; i < 20; i++) {
+    const o = document.createElementNS(NS, "ellipse");
+    o.setAttribute("cx", 0); o.setAttribute("cy", -18); o.setAttribute("rx", 3.8); o.setAttribute("ry", 10);
+    o.setAttribute("fill", "#fff"); o.setAttribute("opacity", ".35"); o.setAttribute("transform", `rotate(${i * 18 + 9})`);
+    g.appendChild(o);
+  }
+
+  // Estrellas
+  const stars = document.getElementById("stars");
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement("span");
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 40 + "%";
+    s.style.setProperty("--d", (2 + Math.random() * 3) + "s");
+    s.style.setProperty("--delay", (-Math.random() * 4) + "s");
+    const k = .5 + Math.random() * .8; s.style.width = s.style.height = (3 * k) + "px";
+    stars.appendChild(s);
+  }
+
+  // Campo de flores
+  const field = document.getElementById("field");
+  const gColors = ["#ff9fb4", "#ffb3c6", "#ffc49b", "#f7a8b8", "#ffd1dc", "#ff8fa8"];
+  const tColors = ["#ffafcc", "#f4a6c1", "#ffd6e0", "#f29bb3", "#ffc8dd"];
+  const count = Math.round(Math.min(34, Math.max(16, window.innerWidth / 26)));
+  for (let i = 0; i < count; i++) {
+    const isG = Math.random() < .5;
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", isG ? "0 0 80 200" : "0 0 60 170");
+    svg.classList.add("flower");
+    const h = 9 + Math.random() * 11;
+    svg.style.height = h + "vh";
+    svg.style.width = (h * (isG ? 80 / 200 : 60 / 170)) + "vh";
+    svg.style.left = (i / count * 100 + (Math.random() * 3 - 1.5)) + "%";
+    svg.style.bottom = (-Math.random() * 2) + "vh";
+    svg.style.zIndex = Math.round(20 - h);
+    svg.style.color = isG ? gColors[i % gColors.length] : tColors[i % tColors.length];
+    svg.style.animationDuration = (3 + Math.random() * 3) + "s";
+    svg.style.animationDelay = (-Math.random() * 4) + "s";
+    const u = document.createElementNS(NS, "use");
+    u.setAttribute("href", isG ? "#gerbera" : "#tulip");
+    svg.appendChild(u);
+    field.appendChild(svg);
+  }
+
+  // Pétalos cayendo
+  const petals = document.getElementById("petals");
+  const pColors = ["#ffb3c6", "#ffc8dd", "#ff9fb4", "#ffd6a5", "#fde2e4", "#f7a8b8"];
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement("span");
+    p.className = "petal";
+    const size = 8 + Math.random() * 9;
+    p.style.width = size + "px"; p.style.height = (size * .75) + "px";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = pColors[i % pColors.length];
+    p.style.setProperty("--drift", (Math.random() * 160 - 80) + "px");
+    p.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    p.style.animationDuration = (10 + Math.random() * 10) + "s";
+    p.style.animationDelay = (-Math.random() * 20) + "s";
+    petals.appendChild(p);
+  }
+
+  // Abrir / cerrar
+  const env = document.getElementById("envelope");
+  const stage = document.getElementById("stage");
+  const reader = document.getElementById("reader");
+  const closeBtn = document.getElementById("closeBtn");
+  let opened = false;
+
+  function burst() {
+    const r = env.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height * .55;
+    const marks = ["♡", "✿", "❀", "♡", "✧"];
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement("span");
+      b.className = "burst";
+      b.textContent = marks[i % marks.length];
+      const a = (i / 14) * Math.PI * 2, d = 70 + Math.random() * 60;
+      b.style.left = cx + "px"; b.style.top = cy + "px";
+      b.style.setProperty("--x", Math.cos(a) * d + "px");
+      b.style.setProperty("--y", Math.sin(a) * d + "px");
+      b.style.setProperty("--r", (Math.random() * 120 - 60) + "deg");
+      b.style.color = pColors[i % pColors.length].replace("#fde2e4", "#e07a98");
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 1500);
+    }
+  }
+
+  env.addEventListener("click", () => {
+    if (opened) return;
+    opened = true;
+    burst();
+    env.classList.add("open");
+    setTimeout(() => env.classList.add("pull"), 650);
+    setTimeout(() => {
+      stage.classList.add("hide");
+      reader.classList.add("show");
+      reader.setAttribute("aria-hidden", "false");
+      reader.scrollTop = 0;
+      setTimeout(watch, 500);
+    }, 1700);
+  });
+
+  let io;
+  function watch() {
+    const items = reader.querySelectorAll(".r");
+    if (!("IntersectionObserver" in window)) { items.forEach(el => el.classList.add("in")); return; }
+    io = io || new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { root: reader, rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+    items.forEach(el => io.observe(el));
+  }
+
+  closeBtn.addEventListener("click", () => {
+    reader.classList.remove("show");
+    reader.setAttribute("aria-hidden", "true");
+    stage.classList.remove("hide");
+    env.classList.remove("pull");
+    setTimeout(() => { env.classList.remove("open"); opened = false; }, 700);
+  });
+})();
+</script>
+</body>
+</html>
